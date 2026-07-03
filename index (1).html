@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mains Register — Syllabus & Revision Tracker</title>
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --ink-soft:#2E4066;
+    --paper:#F5F1E6;
+    --paper-line:#E4DCC8;
+    --gold:#B8892E;
+    --gold-dark:#8C6A22;
+    --red:#A3402F;
+    --green:#3F6B4A;
+    --card:#FBF9F3;
+    --card2:#F3EFE3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    background-image:repeating-linear-gradient(transparent, transparent 27px, var(--paper-line) 28px);
+    font-family:'Iowan Old Style','Georgia','Times New Roman',serif;
+    color:var(--ink);
+  }
+  .wrap{max-width:1000px;margin:0 auto;padding:28px 24px 80px;}
+  header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px double var(--ink);padding-bottom:14px;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+  header h1{margin:0;font-size:28px;letter-spacing:.5px;font-weight:700;}
+  header .sub{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--ink-soft);}
+  .seal{width:76px;height:76px;border-radius:50%;border:3px solid var(--gold-dark);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Helvetica Neue',Arial,sans-serif;background:radial-gradient(circle at 35% 30%, #fff8e8, var(--card) 70%);box-shadow:0 0 0 3px var(--paper), 0 0 0 4px var(--gold-dark);flex-shrink:0;}
+  .seal b{font-size:20px;color:var(--gold-dark);line-height:1;}
+  .seal span{font-size:8px;letter-spacing:1px;text-transform:uppercase;color:var(--ink-soft);margin-top:2px;}
+
+  nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;}
+  nav button{font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:8px 14px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:2px;}
+  nav button.active{background:var(--ink);color:var(--paper);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  .grid-papers{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:26px;}
+  .paper-card{background:var(--card);border:1px solid var(--paper-line);border-left:4px solid var(--gold-dark);padding:14px 16px;border-radius:2px;}
+  .paper-card h3{margin:0 0 6px;font-size:15px;}
+  .bar{height:8px;background:var(--paper-line);border-radius:4px;overflow:hidden;margin:8px 0 6px;}
+  .bar > div{height:100%;background:var(--gold-dark);}
+  .paper-card .pct{font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;color:var(--ink-soft);}
+
+  h2.section-title{font-size:16px;text-transform:uppercase;letter-spacing:2px;color:var(--ink-soft);border-bottom:1px solid var(--paper-line);padding-bottom:6px;margin:26px 0 12px;font-family:'Helvetica Neue',Arial,sans-serif;}
+
+  .rev-item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--paper-line);padding:10px 14px;margin-bottom:8px;border-radius:2px;}
+  .rev-item.overdue{border-left:4px solid var(--red);}
+  .rev-item.today{border-left:4px solid var(--gold-dark);}
+  .rev-item .meta{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:var(--ink-soft);}
+  .date-tag{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:10px;}
+  .date-tag.overdue{background:var(--red);color:#fff;}
+  .date-tag.today{background:var(--gold-dark);color:#fff;}
+  .date-tag.upcoming{background:var(--paper-line);color:var(--ink-soft);}
+  button.mini{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;padding:4px 10px;border:1px solid var(--ink-soft);background:transparent;color:var(--ink-soft);border-radius:2px;cursor:pointer;}
+  button.mini:hover{background:var(--ink-soft);color:#fff;}
+
+  /* Unit -> Topic -> Sub-topic */
+  .unit{margin-bottom:12px;border:1px solid var(--paper-line);background:var(--card);border-radius:2px;}
+  .unit-head{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;cursor:pointer;}
+  .unit-head h4{margin:0;font-size:14.5px;}
+  .u-pct{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;color:var(--ink-soft);}
+  .unit-body{display:none;padding:2px 14px 14px;}
+  .unit-body.open{display:block;}
+
+  .topic{border-top:1px solid var(--paper-line);}
+  .topic:first-child{border-top:none;}
+  .topic-head{display:flex;justify-content:space-between;align-items:center;padding:9px 4px;cursor:pointer;}
+  .topic-head h5{margin:0;font-size:13.5px;font-weight:600;}
+  .topic-body{display:none;padding:0 4px 10px 18px;}
+  .topic-body.open{display:block;}
+
+  .subtopic{display:flex;align-items:flex-start;gap:10px;padding:7px 0;border-top:1px dashed var(--paper-line);}
+  .subtopic:first-child{border-top:none;}
+  .subtopic input[type=checkbox]{margin-top:3px;width:15px;height:15px;accent-color:var(--gold-dark);}
+  .s-name{flex:1;font-size:13.5px;}
+  .s-name.done{text-decoration:line-through;color:var(--ink-soft);}
+  .s-controls{display:flex;align-items:center;gap:8px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:10.5px;color:var(--ink-soft);flex-wrap:wrap;}
+  .s-controls input[type=date]{font-family:'Helvetica Neue',Arial,sans-serif;font-size:10.5px;border:1px solid var(--paper-line);padding:2px 4px;border-radius:2px;background:#fff;}
+  .custom-badge{font-family:'Helvetica Neue',Arial,sans-serif;font-size:9px;background:var(--gold-dark);color:#fff;padding:1px 5px;border-radius:8px;letter-spacing:.5px;}
+
+  .add-row{display:flex;gap:8px;margin-top:6px;}
+  .add-row input{flex:1;font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;padding:5px 8px;border:1px solid var(--paper-line);border-radius:2px;}
+  .add-row button{font-family:'Helvetica Neue',Arial,sans-serif;font-size:11px;padding:5px 12px;border:1px solid var(--gold-dark);background:var(--gold-dark);color:#fff;border-radius:2px;cursor:pointer;}
+  .add-row.topic-add{margin-top:10px;}
+  .add-row.sub-add{margin-left:0;}
+
+  .empty{font-family:'Helvetica Neue',Arial,sans-serif;font-size:12px;color:var(--ink-soft);font-style:italic;}
+  footer{margin-top:36px;text-align:center;font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;color:var(--ink-soft);}
+  .save-flag{position:fixed;bottom:14px;right:18px;font-family:'Helvetica Neue',Arial,sans-serif;font-size:10px;color:var(--ink-soft);opacity:0;transition:opacity .3s;}
+  .save-flag.show{opacity:1;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="sub">UPSC Civil Services · Mains</div>
+      <h1>The Mains Register</h1>
+      <div class="sub" style="margin-top:4px;">GS I–IV &amp; Sociology Optional</div>
+    </div>
+    <div class="seal" id="overallSeal"><b id="overallPct">0%</b><span>Complete</span></div>
+  </header>
+
+  <nav id="tabs"></nav>
+
+  <div class="panel active" id="panel-dashboard">
+    <h2 class="section-title">Progress by Paper</h2>
+    <div class="grid-papers" id="paperCards"></div>
+    <h2 class="section-title">Revision Due</h2>
+    <div id="revisionList"></div>
+  </div>
+
+  <div id="paperPanels"></div>
+
+  <footer>Entries are kept privately in your browser's local storage — add, complete and revise as your preparation moves forward.</footer>
+</div>
+<div class="save-flag" id="saveFlag">Saved</div>
+
+<script>
+/* ---------------- storage wrapper (works inside Claude and, as a fallback, on any static host) ---------------- */
+const storage = {
+  async get(key){
+    if (window.storage){ try { const r = await window.storage.get(key); return r ? r.value : null; } catch(e){ return null; } }
+    try { return localStorage.getItem(key); } catch(e){ return null; }
+  },
+  async set(key, value){
+    if (window.storage){ try { await window.storage.set(key, value); return; } catch(e){} }
+    try { localStorage.setItem(key, value); } catch(e){}
+  }
+};
+
+/* ---------------- syllabus data: units -> topics -> subs ---------------- */
+const SYLLABUS = {
+GS1:{label:"GS Paper I", full:"Indian Heritage, Culture, History, Geography & Society", units:[
+ {name:"Indian Culture & Heritage", topics:[
+   {name:"Art forms, literature and architecture — ancient to modern", subs:["Indian architecture — Indus Valley to Mughal and colonial styles","Indian painting — mural, miniature and modern schools","Indian sculpture — Mauryan to medieval traditions","Classical and folk dance forms","Classical and folk music traditions","Sanskrit, Persian and vernacular literature traditions"]},
+   {name:"Salient aspects of Indian culture (folk, classical, festivals)", subs:["Classical languages and literature","Folk traditions and performing arts","Fairs and festivals of India","UNESCO World Heritage sites of India"]}
+ ]},
+ {name:"Modern Indian History", topics:[
+   {name:"18th century India and events post-1750s", subs:["Decline of the Mughal empire and rise of regional powers","Advent of Europeans and Anglo-French rivalry","Battle of Plassey and Buxar; expansion of British power","Economic impact of colonial rule — drain of wealth, deindustrialization"]},
+   {name:"Freedom struggle — its stages and key contributors", subs:["Revolt of 1857 — causes, nature, consequences","Formation of Indian National Congress; Moderates and Extremists","Swadeshi movement and partition of Bengal","Gandhian era — Non-Cooperation, Civil Disobedience, Quit India","Revolutionary movements — Ghadar, HSRA, INA","Role of peasants, tribals, women and press in the freedom struggle"]},
+   {name:"Post-independence consolidation and reorganisation within the country", subs:["Integration of princely states — Hyderabad, Junagadh, Kashmir","States Reorganisation Act, 1956 and linguistic reorganization","Instances of integration — Goa, Sikkim, Puducherry"]}
+ ]},
+ {name:"World History", topics:[
+   {name:"Industrial Revolution", subs:["Causes and spread of Industrial Revolution","Social and economic consequences","Rise of capitalism and labour movements"]},
+   {name:"World Wars — causes and consequences", subs:["Causes and course of World War I","Treaty of Versailles and its aftermath","Causes and course of World War II","Formation of United Nations"]},
+   {name:"Colonization and decolonization", subs:["European colonization of Asia and Africa","Nationalist movements in colonies","Decolonization process post-1945"]},
+   {name:"Political philosophies — Communism, Capitalism, Socialism etc.", subs:["Liberalism and capitalism","Marxism and communism","Socialism and welfare state model","Fascism and Nazism"]}
+ ]},
+ {name:"Indian Society", topics:[
+   {name:"Salient features of Indian society, diversity of India", subs:["Unity in diversity — religious, linguistic, regional","Caste and tribe in Indian society","Joint family system and changes"]},
+   {name:"Role of women, women's organisations, population and associated issues", subs:["Status of women — historical and contemporary","Women's movements and organisations","Population growth and demographic dividend"]},
+   {name:"Poverty and developmental issues", subs:["Measurement of poverty in India","Rural vs urban poverty","Poverty alleviation programmes"]},
+   {name:"Urbanization — problems and remedies", subs:["Causes of urbanization","Problems — housing, sanitation, congestion","Smart Cities and urban planning initiatives"]},
+   {name:"Effects of globalization on Indian society", subs:["Economic liberalization and social change","Consumerism and lifestyle changes","Globalization and inequality"]},
+   {name:"Social empowerment, communalism, regionalism, secularism", subs:["Social empowerment of SC/ST/OBC/minorities","Causes and forms of communalism","Regionalism and sub-regionalism","Indian model of secularism"]}
+ ]},
+ {name:"World Geography", topics:[
+   {name:"Physical geography — key features of the world", subs:["Landforms — mountains, plateaus, plains","Major climate types and controls","Ocean currents and their effects"]},
+   {name:"Distribution of key natural resources", subs:["Mineral resources — distribution and significance","Energy resources — conventional and non-conventional","Water resources and river systems"]},
+   {name:"Factors for location of industries (primary/secondary/tertiary)", subs:["Location factors for agriculture","Location factors for manufacturing industry","Location factors for service industries"]},
+   {name:"Important geophysical phenomena", subs:["Plate tectonics and earthquake zones","Volcanism and volcanic landforms","Tropical cyclones — formation and impact","Tsunami — causes and mitigation"]},
+   {name:"Geographical features, flora and fauna", subs:["Biodiversity hotspots","Deforestation and its impact","Climate change and shifting ecosystems"]}
+ ]}
+]},
+GS2:{label:"GS Paper II", full:"Governance, Constitution, Polity, Social Justice & IR", units:[
+ {name:"Indian Constitution", topics:[
+   {name:"Historical underpinnings and evolution", subs:["Making of the Constitution — Constituent Assembly","Sources and influences on the Indian Constitution","Government of India Act 1935 and continuity"]},
+   {name:"Features, amendments, significant provisions and basic structure", subs:["Preamble and its significance","Fundamental Rights and Directive Principles","Amendment procedure — Article 368","Basic structure doctrine — Kesavananda Bharati case"]}
+ ]},
+ {name:"Union & State Functioning", topics:[
+   {name:"Functions and responsibilities of the Union and the States", subs:["Union, State and Concurrent Lists","Legislative relations between Centre and States","Administrative relations between Centre and States"]},
+   {name:"Issues and challenges pertaining to the federal structure", subs:["Cooperative and competitive federalism","Role of Governor and Centre-State tensions","Inter-State Council and Zonal Councils"]},
+   {name:"Devolution of powers and finances up to local levels", subs:["73rd and 74th Constitutional Amendments","Finance Commission and fiscal federalism","Panchayati Raj Institutions and Urban Local Bodies"]},
+   {name:"Separation of powers and dispute redressal mechanisms", subs:["Doctrine of separation of powers in India","Judicial review and checks and balances","Tribunals and alternate dispute resolution"]}
+ ]},
+ {name:"Polity Comparisons & Bodies", topics:[
+   {name:"Comparison of Indian constitutional scheme with other countries", subs:["Parliamentary vs Presidential systems","Comparison with US, UK, and other federal constitutions"]},
+   {name:"Parliament and State legislatures", subs:["Composition and structure of Parliament","Legislative procedure — ordinary and money bills","Parliamentary privileges and anti-defection law","Committees of Parliament"]},
+   {name:"Structure and functioning of the Executive and the Judiciary", subs:["President, Vice-President and Council of Ministers","Structure of judiciary — Supreme Court, High Courts","Judicial appointments — Collegium system"]},
+   {name:"Ministries and Departments of the Government", subs:["Structure of Union and State Secretariats","Cabinet Secretariat and PMO"]},
+   {name:"Representation of People's Act", subs:["Qualifications and disqualifications of representatives","Electoral offences and reforms","Role of Election Commission"]},
+   {name:"Appointment to Constitutional posts", subs:["CAG, Attorney General, Advocate General","UPSC and State PSCs","Election Commission and Finance Commission"]},
+   {name:"Statutory, regulatory and quasi-judicial bodies", subs:["NHRC and State Human Rights Commissions","Central Information Commission","Regulatory bodies — SEBI, TRAI, RBI etc."]}
+ ]},
+ {name:"Governance & Welfare", topics:[
+   {name:"Government policies and interventions for development", subs:["Sector-specific flagship schemes","Monitoring and evaluation of policies"]},
+   {name:"Development processes and the development industry", subs:["Self-Help Groups and micro-finance","Role of NGOs in development","CSR and development financing"]},
+   {name:"Welfare schemes for vulnerable sections", subs:["Schemes for SC/ST/OBC/minorities","Schemes for women and child welfare","Schemes for persons with disabilities","Social security schemes for unorganized labour"]},
+   {name:"Development and management of Social Sector / Services", subs:["Health sector challenges and reforms","Education sector — RTE, higher education reforms","Human resource development issues"]},
+   {name:"Issues relating to poverty and hunger", subs:["Food security and PDS reforms","Malnutrition and hunger indices"]},
+   {name:"Governance, transparency, accountability, e-governance", subs:["Right to Information Act","E-governance initiatives and Digital India","Citizen charters and accountability mechanisms"]},
+   {name:"Role of civil services in a democracy", subs:["Constitutional safeguards for civil servants","Civil service reforms and neutrality"]},
+   {name:"Pressure groups and formal/informal associations", subs:["Types of pressure groups in India","Role of business associations and trade unions","Informal groups and lobbying"]}
+ ]},
+ {name:"International Relations", topics:[
+   {name:"India and its neighborhood — relations", subs:["India-Pakistan relations","India-China relations","India-Bangladesh, Nepal, Sri Lanka, Myanmar relations","SAARC and neighbourhood-first policy"]},
+   {name:"Bilateral, regional and global groupings", subs:["India and QUAD, BRICS, SCO","India and ASEAN, G20","Free trade agreements involving India"]},
+   {name:"Effect of developed & developing country policies on India, diaspora", subs:["India-US relations","India-Russia relations","India-EU relations","Role and contribution of Indian diaspora"]},
+   {name:"Important International institutions", subs:["United Nations and its organs","WTO, IMF, World Bank","Regional organizations — ASEAN, EU, African Union"]}
+ ]}
+]},
+GS3:{label:"GS Paper III", full:"Technology, Economic Development, Biodiversity, Environment, Security & Disaster Management", units:[
+ {name:"Indian Economy", topics:[
+   {name:"Planning, mobilization of resources, growth, employment", subs:["Five-Year Plans and NITI Aayog","Resource mobilization — taxation and public debt","Employment trends and jobless growth"]},
+   {name:"Inclusive growth and issues arising from it", subs:["Concept and indicators of inclusive growth","Financial inclusion — Jan Dhan, microfinance","Regional disparities in growth"]},
+   {name:"Government Budgeting", subs:["Structure of Union Budget","Fiscal deficit and FRBM Act","Types of budgeting — zero-based, outcome budgeting"]}
+ ]},
+ {name:"Agriculture", topics:[
+   {name:"Cropping patterns and irrigation systems", subs:["Cropping patterns across regions","Types of irrigation — canal, tank, groundwater","Micro-irrigation and water use efficiency"]},
+   {name:"Storage, transport, marketing, e-technology", subs:["Agricultural marketing reforms — APMC, e-NAM","Storage infrastructure and post-harvest losses","Use of technology — drones, AI in agriculture"]},
+   {name:"Buffer stocks, food security, PDS", subs:["Minimum Support Price mechanism","Buffer stock norms and FCI","PDS reforms and leakages"]},
+   {name:"Land reforms, technology missions, animal-rearing economics", subs:["Land ceiling and tenancy reforms","Technology missions in agriculture","Animal husbandry and dairy economics — White Revolution"]},
+   {name:"Food processing and related industries", subs:["Food processing sector — scope and challenges","Cold chain infrastructure","Value addition and export potential"]}
+ ]},
+ {name:"Industry & Infrastructure", topics:[
+   {name:"Effects of liberalization on the economy", subs:["LPG reforms of 1991","Impact on industry and trade","FDI policy evolution"]},
+   {name:"Infrastructure", subs:["Energy infrastructure — power generation mix","Transport infrastructure — roads, railways, ports, airports","PPP models in infrastructure"]},
+   {name:"Investment models", subs:["Public-Private Partnership models","Foreign Direct and Portfolio Investment"]}
+ ]},
+ {name:"Science & Technology", topics:[
+   {name:"Developments and applications in everyday life", subs:["Recent developments in AI and computing","Biotechnology applications","Health technology developments"]},
+   {name:"Indian achievements and indigenization of technology", subs:["ISRO missions and space achievements","Defence indigenization — DRDO","Make in India in technology sectors"]},
+   {name:"IT, Space, Robotics, Nano-tech, Bio-tech, IPR", subs:["Space technology and satellite applications","Robotics and automation","Nanotechnology applications","Intellectual Property Rights — patents, GI tags"]}
+ ]},
+ {name:"Environment & Disaster Management", topics:[
+   {name:"Conservation, pollution, degradation, EIA", subs:["Biodiversity conservation efforts","Air and water pollution issues","EIA process and notification","Climate change and India's commitments"]},
+   {name:"Disaster and disaster management", subs:["Natural disasters — floods, earthquakes, cyclones","Disaster Management Act and NDMA","Man-made disasters and mitigation"]}
+ ]},
+ {name:"Internal Security", topics:[
+   {name:"Development and spread of extremism", subs:["Left Wing Extremism — causes and response","Socio-economic roots of insurgency"]},
+   {name:"External state and non-state actors", subs:["Cross-border terrorism","Proxy war and state-sponsored terrorism","Non-state actors and radicalization"]},
+   {name:"Communication networks, media and social media challenges", subs:["Social media and radicalization","Fake news and disinformation","Encrypted communication challenges"]},
+   {name:"Cyber security and money-laundering", subs:["Types of cyber threats and cyber crime","National Cyber Security Policy","Money laundering — PMLA and FATF"]},
+   {name:"Security in border areas", subs:["India's border disputes and management","Coastal security","Border infrastructure and fencing"]},
+   {name:"Organized crime and terrorism linkages", subs:["Narco-terrorism","Human trafficking and terror financing"]},
+   {name:"Security forces and agencies", subs:["Central Armed Police Forces","Intelligence agencies — IB, RAW, NIA","State police reforms"]}
+ ]}
+]},
+GS4:{label:"GS Paper IV", full:"Ethics, Integrity & Aptitude", units:[
+ {name:"Ethics & Human Interface", topics:[
+   {name:"Essence, determinants and consequences of Ethics", subs:["Sources of ethics — society, religion, law, conscience","Consequences of ethical and unethical actions"]},
+   {name:"Dimensions of ethics in relationships", subs:["Personal vs professional ethics","Ethics in public administration"]}
+ ]},
+ {name:"Attitude & Aptitude", topics:[
+   {name:"Attitude — content, structure, function", subs:["Components of attitude — cognitive, affective, behavioural","Formation and change of attitudes"]},
+   {name:"Moral and political attitudes, persuasion", subs:["Persuasion techniques and social influence","Political attitudes and ideology"]},
+   {name:"Foundational values for Civil Service", subs:["Integrity and incorruptibility","Impartiality and non-partisanship","Objectivity in decision making"]},
+   {name:"Empathy, tolerance, compassion towards weaker sections", subs:["Empathy and compassion in governance","Tolerance for diversity"]}
+ ]},
+ {name:"Emotional Intelligence & Thinkers", topics:[
+   {name:"Emotional intelligence in administration", subs:["Components of emotional intelligence","Application in leadership and decision-making"]},
+   {name:"Contributions of moral thinkers and philosophers", subs:["Indian philosophers — Gandhi, Vivekananda, Kautilya","Western philosophers — Aristotle, Kant, Mill, Rawls"]}
+ ]},
+ {name:"Public Administration Ethics", topics:[
+   {name:"Public/Civil service values and ethics", subs:["Codes of ethics vs codes of conduct","Civil service values"]},
+   {name:"Ethical concerns in IR and funding", subs:["Ethical issues in foreign funding","International ethical standards"]},
+   {name:"Corporate governance", subs:["Principles of corporate governance","Corporate social responsibility"]},
+   {name:"Probity in Governance", subs:["Concept of probity","Philosophical basis of governance"]},
+   {name:"Information sharing, transparency, RTI", subs:["Right to Information Act provisions","Transparency mechanisms in government"]},
+   {name:"Citizen's charters, work culture, corruption", subs:["Citizen's charter concept and implementation","Causes and types of corruption","Anti-corruption mechanisms — Lokpal, Lokayukta"]}
+ ]},
+ {name:"Case Studies", topics:[
+   {name:"Case studies on the above issues", subs:["Practice with administrative dilemma case studies","Practice with ethical decision-making frameworks"]}
+ ]}
+]},
+SOC1:{label:"Sociology Paper I", full:"Fundamentals of Sociology", units:[
+ {name:"1. Sociology — The Discipline", topics:[
+   {name:"Modernity and social changes in Europe", subs:["Enlightenment and rise of modern social thought","Industrialization and urbanization in Europe","French Revolution and its social impact","Auguste Comte and the origin of sociology"]},
+   {name:"Scope of the subject and comparison with other social sciences", subs:["Subject matter and scope of sociology","Sociology and political science","Sociology and economics","Sociology and history","Sociology and psychology"]},
+   {name:"Sociology and common sense", subs:["Distinction between sociological knowledge and common sense","Sociological imagination (C. Wright Mills)"]}
+ ]},
+ {name:"2. Sociology as Science", topics:[
+   {name:"Science, scientific method and critique", subs:["Characteristics of scientific method","Critique of scientific method in social sciences"]},
+   {name:"Major theoretical strands of research methodology", subs:["Positivist methodology","Interpretive/hermeneutic methodology","Critical theory approach"]},
+   {name:"Positivism and its critique", subs:["Comte's positivism","Durkheim's positivist approach","Critiques by Weber and others"]},
+   {name:"Fact value and objectivity", subs:["Weber's value neutrality","Fact-value distinction debates"]},
+   {name:"Non-positivist methodologies", subs:["Phenomenology","Ethnomethodology","Symbolic interactionism as method"]}
+ ]},
+ {name:"3. Research Methods & Analysis", topics:[
+   {name:"Qualitative and quantitative methods", subs:["Case study method","Ethnography and participant observation","Survey method"]},
+   {name:"Techniques of data collection", subs:["Interview and interview schedule","Questionnaire","Observation techniques"]},
+   {name:"Variables, sampling, hypothesis, reliability & validity", subs:["Types of variables","Sampling techniques — probability and non-probability","Formulating and testing hypotheses","Reliability and validity of research tools"]},
+   {name:"Content analysis", subs:["Techniques of content analysis","Uses and limitations"]}
+ ]},
+ {name:"4. Sociological Thinkers", topics:[
+   {name:"Karl Marx", subs:["Historical materialism","Mode of production","Alienation","Class struggle","Base and superstructure"]},
+   {name:"Emile Durkheim", subs:["Division of labour in society","Social fact","Suicide — types and causes","Religion and society — elementary forms"]},
+   {name:"Max Weber", subs:["Social action — types","Ideal types","Authority — traditional, charismatic, legal-rational","Bureaucracy","Protestant ethic and spirit of capitalism"]},
+   {name:"Talcott Parsons", subs:["Social system","Pattern variables","AGIL framework"]},
+   {name:"Robert K. Merton", subs:["Latent and manifest functions","Conformity and deviance — strain theory","Reference groups"]},
+   {name:"Mead", subs:["Symbolic interactionism","Self and the generalized other"]}
+ ]},
+ {name:"5. Stratification & Mobility", topics:[
+   {name:"Concepts — equality, hierarchy, exclusion, poverty", subs:["Concepts of equality and inequality","Social hierarchy","Social exclusion","Poverty and deprivation"]},
+   {name:"Dimensions of stratification", subs:["Class as a dimension of stratification","Status groups (Weber)","Gender-based stratification","Ethnicity and race"]},
+   {name:"Functionalist and conflict perspectives", subs:["Davis-Moore thesis","Marxist conflict perspective"]},
+   {name:"Social mobility", subs:["Open vs closed systems","Vertical and horizontal mobility","Intergenerational and intragenerational mobility","Sources and causes of mobility"]}
+ ]},
+ {name:"6. Work & Economic Life", topics:[
+   {name:"Social organization of work across societies", subs:["Slave society and work organization","Feudal economy and work","Industrial/capitalist work organization"]},
+   {name:"Formal and informal organization of work", subs:["Bureaucratic/formal organizations","Informal sector and work"]},
+   {name:"Labour and society", subs:["Labour markets and society","Trade unions and labour movements"]}
+ ]},
+ {name:"7. Politics & Society", topics:[
+   {name:"Sociological theories of power", subs:["Elite theory (Pareto, Mosca)","Pluralist theory of power","Marxist theory of power"]},
+   {name:"Power elite, bureaucracy, pressure groups, parties", subs:["C. Wright Mills — power elite","Weberian bureaucracy in politics","Pressure groups and political parties"]},
+   {name:"Nation, state, citizenship, democracy, civil society", subs:["Concept of nation-state","Citizenship and rights","Democracy and civil society","Ideology and politics"]},
+   {name:"Protest, movements, collective action, revolution", subs:["Types of social movements","Theories of collective action","Revolution — concept and theories"]}
+ ]},
+ {name:"8. Religion & Society", topics:[
+   {name:"Sociological theories of religion", subs:["Durkheim's theory of religion","Weber's sociology of religion","Marx on religion"]},
+   {name:"Types of religious practices", subs:["Animism and totemism","Monism and pluralism","Sects and cults"]},
+   {name:"Religion in modern society", subs:["Religion and science debate","Secularization thesis","Religious revivalism","Religious fundamentalism"]}
+ ]},
+ {name:"9. Systems of Kinship", topics:[
+   {name:"Family, marriage and kinship — types and forms", subs:["Types of family — nuclear, joint, extended","Forms of marriage — monogamy, polygamy","Kinship terminology and usages"]},
+   {name:"Household dimensions of family", subs:["Household as unit of analysis","Changing household structures"]},
+   {name:"Descent, lineage and patriarchy", subs:["Patrilineal and matrilineal descent","Patriarchy and gender roles in family"]},
+   {name:"Contemporary trends in family and kinship", subs:["Impact of urbanization and migration on family","Live-in relationships and changing marriage norms"]}
+ ]},
+ {name:"10. Social Change in Modern Society", topics:[
+   {name:"Sociological theories of social change", subs:["Evolutionary theories of change","Cyclical theories","Conflict theories of change"]},
+   {name:"Development and dependency", subs:["Modernization theory","Dependency theory"]},
+   {name:"Agents of social change", subs:["Education as an agent of change","Law as an agent of change","Media as an agent of change"]},
+   {name:"Education and social change", subs:["Functions of education in society","Education and social mobility"]},
+   {name:"Science, technology and social change", subs:["Technology-driven social change","Digital revolution and society"]}
+ ]}
+]},
+SOC2:{label:"Sociology Paper II", full:"Indian Society: Structure & Change", units:[
+ {name:"A1. Perspectives on Indian Society", topics:[
+   {name:"Colonial, Nationalist, Indological, Structural-functional, Marxist perspectives", subs:["Colonial perspective on Indian society","Nationalist perspective","Indological perspective — G.S. Ghurye","Structural-functional perspective — M.N. Srinivas","Marxist perspective — A.R. Desai"]},
+   {name:"Impact of colonial rule on Indian society", subs:["Changes in agrarian relations under colonial rule","Land settlement systems — Zamindari, Ryotwari, Mahalwari","Colonial industrial policy","Colonial education policy"]}
+ ]},
+ {name:"B1. Rural & Agrarian Social Structure", topics:[
+   {name:"Evolution of land tenure system, land reforms", subs:["Pre-colonial and colonial land tenure","Post-independence land reforms"]},
+   {name:"Village studies and agrarian class structure", subs:["Village studies tradition in Indian sociology","Agrarian class structure — landlords, tenants, labourers"]}
+ ]},
+ {name:"B2. Caste System", topics:[
+   {name:"Perspectives on caste", subs:["Ghurye's features of caste system","Srinivas — dominant caste and sanskritisation","Dumont — Homo Hierarchicus and purity-pollution","Beteille — caste, class and power"]},
+   {name:"Features of caste; caste and class; sanskritisation", subs:["Traditional features of caste","Relationship between caste and class","Sanskritisation as a process","Westernisation and its effects"]},
+   {name:"Dominant caste and caste in politics", subs:["Concept of dominant caste","Changes in caste system post-independence","Caste-based politics and vote banks"]}
+ ]},
+ {name:"B3. Tribal Communities in India", topics:[
+   {name:"Definitional problems; geographical spread", subs:["Criteria for identifying tribes","Geographical distribution of tribes in India"]},
+   {name:"Colonial policies and integration debates", subs:["Colonial tribal policy","Integration vs isolation debate (Verrier Elwin, G.S. Ghurye)","Issues of tribal autonomy and identity"]}
+ ]},
+ {name:"B4. Social Classes in India", topics:[
+   {name:"Agrarian class structure", subs:["Rural class structure and land ownership"]},
+   {name:"Industrial class structure", subs:["Working class formation in India","Capitalist and entrepreneurial class"]},
+   {name:"Middle classes in India", subs:["Rise of new middle class","Middle class and consumerism"]}
+ ]},
+ {name:"B5. Systems of Kinship in India", topics:[
+   {name:"Lineage and descent — north and south India", subs:["North Indian kinship system","South Indian kinship system","Differences between north and south Indian kinship"]},
+   {name:"Family and marriage in India", subs:["Types of family in India","Marriage practices and changes","Household composition trends"]},
+   {name:"Patriarchy, entitlements, sexual division of labour", subs:["Patriarchy in Indian family","Property entitlements of women","Sexual division of labour in household"]}
+ ]},
+ {name:"B6. Religion & Society (India)", topics:[
+   {name:"Religious communities in India", subs:["Major religious communities and their social organization"]},
+   {name:"Problems of religious minorities", subs:["Socio-economic status of minorities","Communal relations and minority rights"]}
+ ]},
+ {name:"C1. Visions of Social Change in India", topics:[
+   {name:"Development planning and mixed economy", subs:["Nehruvian model of planning","Mixed economy debate"]},
+   {name:"Constitution, law and social change", subs:["Constitutional provisions for social change","Role of judiciary in social reform"]},
+   {name:"Education and social change", subs:["Education policy and social mobility in India"]}
+ ]},
+ {name:"C2. Rural & Agrarian Transformation", topics:[
+   {name:"Programmes of rural development, land reforms, cooperatives", subs:["Community Development Programme","Land reform implementation and gaps","Cooperative movement in India"]},
+   {name:"Green revolution and social change", subs:["Green revolution — process and regional spread","Social consequences — inequality, differentiation"]},
+   {name:"Changing modes of production in agriculture", subs:["Mechanization and commercialization of agriculture"]},
+   {name:"Problems of rural labour, bondage, migration", subs:["Bonded and agricultural labour","Rural-urban migration patterns"]}
+ ]},
+ {name:"C3. Industrialization & Urbanisation", topics:[
+   {name:"Evolution of modern industry in India", subs:["Pre-independence industrial development","Post-independence industrial policy"]},
+   {name:"Growth of urban settlements in India", subs:["Patterns of urbanization in India","Metropolitan and census towns"]},
+   {name:"Working class — structure, growth, mobilization", subs:["Formation of Indian working class","Trade union movement in India"]},
+   {name:"Informal sector, child labour", subs:["Informal sector characteristics","Child labour issues and policy"]},
+   {name:"Slums and deprivation in urban areas", subs:["Growth of slums","Urban poverty and deprivation"]}
+ ]},
+ {name:"C4. Politics & Society (India)", topics:[
+   {name:"Nation, democracy and citizenship", subs:["Building the Indian nation-state","Citizenship debates in India"]},
+   {name:"Political parties, pressure groups, elite", subs:["Party system in India","Pressure groups and lobbying","Political elite formation"]},
+   {name:"Regionalism and decentralization of power", subs:["Regional and sub-regional movements","Decentralization — 73rd/74th amendments"]},
+   {name:"Panchayati Raj and social change", subs:["Evolution of Panchayati Raj","Impact on rural power structures"]},
+   {name:"Politics of backward classes, SC/ST and women", subs:["Reservation policy and politics","Dalit and OBC political assertion","Women's political representation"]}
+ ]},
+ {name:"C5. Social Movements in India", topics:[
+   {name:"Peasants and farmers movements", subs:["Pre-independence peasant movements","Post-independence farmers' movements"]},
+   {name:"Women's movement", subs:["Phases of the Indian women's movement","Key issues — dowry, violence, representation"]},
+   {name:"Backward classes and Dalit movements", subs:["Dalit movement — Ambedkarite tradition","OBC movements"]},
+   {name:"Environmental movements", subs:["Chipko movement","Narmada Bachao Andolan and other movements"]},
+   {name:"Ethnicity and identity movements", subs:["Ethnic movements in Northeast India","Linguistic and regional identity movements"]}
+ ]},
+ {name:"C6. Population Dynamics", topics:[
+   {name:"Population size, growth, composition, distribution", subs:["Trends in population growth in India","Age-sex composition","Spatial distribution of population"]},
+   {name:"Fertility, mortality, migration", subs:["Fertility trends and determinants","Mortality trends","Migration patterns in India"]},
+   {name:"Population policy and family planning", subs:["Evolution of India's population policy","Family planning programmes"]}
+ ]},
+ {name:"C7. Challenges of Social Transformation", topics:[
+   {name:"Crisis of development", subs:["Development-induced displacement","Environmental degradation and sustainability"]},
+   {name:"Poverty, deprivation and inequalities", subs:["Multidimensional poverty in India","Rising inequality"]},
+   {name:"Violence against women", subs:["Forms of violence against women","Legal and policy responses"]},
+   {name:"Caste conflicts, communalism, revivalism", subs:["Instances and causes of caste conflict","Communal violence — causes and patterns","Religious revivalism and its social effects"]},
+   {name:"Illiteracy and disparities in education", subs:["Literacy trends and gaps","Disparities in access to education"]}
+ ]}
+]}
+};
+const REV_INTERVALS = [1,4,9,16,30,60,90];
+
+/* ---------------- state ---------------- */
+// state.topics[subtopicId] = {done, doneDate, revIndex, nextRevDate}
+// state.customTopics[paperKey][unitIndex] = [{id, name}]   -- topic-level custom additions
+// state.customSubs[topicId] = [{id, name}]                  -- sub-topic-level custom additions (keyed by any topic id, builtin or custom)
+let state = { topics:{}, customTopics:{}, customSubs:{} };
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function addDays(dateStr, days){ const d = new Date(dateStr+"T00:00:00"); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); }
+function fmt(dateStr){ if(!dateStr) return "—"; const d = new Date(dateStr+"T00:00:00"); return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }
+
+let saveTimer=null;
+function persist(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{
+    await storage.set('mains-register-state', JSON.stringify(state));
+    const f=document.getElementById('saveFlag');
+    f.classList.add('show'); setTimeout(()=>f.classList.remove('show'),900);
+  }, 250);
+}
+
+function topicsForUnit(paperKey, ui){
+  const unit = SYLLABUS[paperKey].units[ui];
+  const list = unit.topics.map((t,ti)=>({id:`${paperKey}-U${ui}-T${ti}`, name:t.name, subs:t.subs, custom:false}));
+  const extra = (state.customTopics[paperKey] && state.customTopics[paperKey][ui]) || [];
+  extra.forEach(c=> list.push({id:c.id, name:c.name, subs:[], custom:true}));
+  return list;
+}
+function subsForTopic(topic){
+  const builtin = topic.subs.map((s,si)=>({id:`${topic.id}-S${si}`, name:s, custom:false}));
+  const extra = (state.customSubs[topic.id] || []).map(c=>({id:c.id, name:c.name, custom:true}));
+  return builtin.concat(extra);
+}
+function allSubsForPaper(paperKey){
+  const list=[];
+  SYLLABUS[paperKey].units.forEach((u,ui)=>{
+    topicsForUnit(paperKey, ui).forEach(t=>{
+      subsForTopic(t).forEach(s=> list.push(s));
+    });
+  });
+  return list;
+}
+function paperProgress(paperKey){
+  const list = allSubsForPaper(paperKey);
+  const done = list.filter(s=> state.topics[s.id] && state.topics[s.id].done).length;
+  return {done, total:list.length, pct: list.length? Math.round(done/list.length*100):0};
+}
+
+/* ---------------- rendering ---------------- */
+const PAPER_KEYS = ["GS1","GS2","GS3","GS4","SOC1","SOC2"];
+
+function buildTabs(){
+  const nav = document.getElementById('tabs');
+  nav.innerHTML='';
+  const dashBtn = document.createElement('button');
+  dashBtn.textContent='Dashboard'; dashBtn.dataset.tab='dashboard'; dashBtn.className='active';
+  nav.appendChild(dashBtn);
+  PAPER_KEYS.forEach(k=>{
+    const b=document.createElement('button'); b.textContent = SYLLABUS[k].label; b.dataset.tab = k;
+    nav.appendChild(b);
+  });
+  nav.addEventListener('click', e=>{
+    if(e.target.tagName!=='BUTTON') return;
+    [...nav.children].forEach(c=>c.classList.remove('active'));
+    e.target.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+e.target.dataset.tab).classList.add('active');
+  });
+}
+
+function buildPaperPanels(){
+  const container = document.getElementById('paperPanels');
+  container.innerHTML='';
+  PAPER_KEYS.forEach(paperKey=>{
+    const panel = document.createElement('div');
+    panel.className='panel'; panel.id='panel-'+paperKey;
+    const h2 = document.createElement('h2');
+    h2.className='section-title'; h2.textContent = SYLLABUS[paperKey].full;
+    panel.appendChild(h2);
+
+    SYLLABUS[paperKey].units.forEach((unit, ui)=>{
+      const unitDiv = document.createElement('div');
+      unitDiv.className='unit';
+      const head = document.createElement('div');
+      head.className='unit-head';
+      head.innerHTML = `<h4>${unit.name}</h4><span class="u-pct" data-unit-pct="${paperKey}-${ui}"></span>`;
+      const body = document.createElement('div');
+      body.className='unit-body';
+      body.dataset.body = `${paperKey}-${ui}`;
+      head.addEventListener('click', ()=> body.classList.toggle('open'));
+      unitDiv.appendChild(head);
+      unitDiv.appendChild(body);
+      panel.appendChild(unitDiv);
+    });
+    container.appendChild(panel);
+  });
+}
+
+function subtopicRowHTML(sub){
+  const rec = state.topics[sub.id] || {};
+  const doneClass = rec.done ? 'done':'';
+  const nextRev = rec.nextRevDate || '';
+  return `
+  <div class="subtopic" data-sub-id="${sub.id}">
+    <input type="checkbox" ${rec.done?'checked':''} data-action="toggle" data-id="${sub.id}">
+    <div class="s-name ${doneClass}">${sub.name} ${sub.custom?'<span class="custom-badge">added</span>':''}</div>
+    <div class="s-controls">
+      ${rec.done ? `<span>Revise: <b>${fmt(nextRev)}</b></span>
+      <button class="mini" data-action="revised" data-id="${sub.id}">Revised</button>
+      <input type="date" data-action="setdate" data-id="${sub.id}" value="${nextRev||''}">` : `<span class="empty">not started</span>`}
+    </div>
+  </div>`;
+}
+
+function renderTopicBody(paperKey, ui, topic){
+  const body = document.querySelector(`[data-topic-body="${topic.id}"]`);
+  if(!body) return;
+  const wasOpen = body.classList.contains('open');
+  const subs = subsForTopic(topic);
+  let html = subs.map(subtopicRowHTML).join('');
+  html += `<div class="add-row sub-add">
+    <input type="text" placeholder="Add a sub-topic…" data-add-sub-input="${topic.id}">
+    <button data-action="addsub" data-topic="${topic.id}">Add</button>
+  </div>`;
+  body.innerHTML = html;
+  if(wasOpen) body.classList.add('open');
+}
+
+function renderUnitBody(paperKey, ui){
+  const body = document.querySelector(`[data-body="${paperKey}-${ui}"]`);
+  if(!body) return;
+  const wasOpen = body.classList.contains('open');
+  const topics = topicsForUnit(paperKey, ui);
+  let html='';
+  topics.forEach(t=>{
+    html += `<div class="topic" data-topic-id="${t.id}">
+      <div class="topic-head" data-toggle-topic="${t.id}">
+        <h5>${t.name} ${t.custom?'<span class="custom-badge">added</span>':''}</h5>
+        <span class="u-pct" data-topic-pct="${t.id}"></span>
+      </div>
+      <div class="topic-body" data-topic-body="${t.id}"></div>
+    </div>`;
+  });
+  html += `<div class="add-row topic-add">
+    <input type="text" placeholder="Add a new topic to this unit…" data-add-topic-input="${paperKey}-${ui}">
+    <button data-action="addtopic" data-paper="${paperKey}" data-unit="${ui}">Add topic</button>
+  </div>`;
+  body.innerHTML = html;
+  if(wasOpen) body.classList.add('open');
+  topics.forEach(t=> renderTopicBody(paperKey, ui, t));
+
+  body.querySelectorAll('[data-toggle-topic]').forEach(h=>{
+    h.addEventListener('click', ()=>{
+      const tb = document.querySelector(`[data-topic-body="${h.dataset.toggleTopic}"]`);
+      if(tb) tb.classList.toggle('open');
+    });
+  });
+}
+
+function renderAllUnits(){
+  PAPER_KEYS.forEach(paperKey=>{
+    SYLLABUS[paperKey].units.forEach((u,ui)=> renderUnitBody(paperKey, ui));
+  });
+}
+
+function updatePercents(){
+  PAPER_KEYS.forEach(paperKey=>{
+    SYLLABUS[paperKey].units.forEach((unit, ui)=>{
+      const topics = topicsForUnit(paperKey, ui);
+      let unitDone=0, unitTotal=0;
+      topics.forEach(t=>{
+        const subs = subsForTopic(t);
+        const done = subs.filter(s=> state.topics[s.id]&&state.topics[s.id].done).length;
+        unitDone += done; unitTotal += subs.length;
+        const el = document.querySelector(`[data-topic-pct="${t.id}"]`);
+        if(el) el.textContent = `${done}/${subs.length}`;
+      });
+      const uel = document.querySelector(`[data-unit-pct="${paperKey}-${ui}"]`);
+      if(uel) uel.textContent = `${unitDone}/${unitTotal}`;
+    });
+  });
+}
+
+function renderDashboard(){
+  const cards = document.getElementById('paperCards');
+  cards.innerHTML='';
+  let totalDone=0, totalAll=0;
+  PAPER_KEYS.forEach(k=>{
+    const p = paperProgress(k);
+    totalDone += p.done; totalAll += p.total;
+    const card = document.createElement('div');
+    card.className='paper-card';
+    card.innerHTML = `<h3>${SYLLABUS[k].label}</h3>
+      <div class="bar"><div style="width:${p.pct}%"></div></div>
+      <div class="pct">${p.done} / ${p.total} sub-topics · ${p.pct}%</div>`;
+    cards.appendChild(card);
+  });
+  const overallPct = totalAll? Math.round(totalDone/totalAll*100):0;
+  document.getElementById('overallPct').textContent = overallPct+'%';
+
+  const items=[];
+  PAPER_KEYS.forEach(k=>{
+    allSubsForPaper(k).forEach(s=>{
+      const rec = state.topics[s.id];
+      if(rec && rec.done && rec.nextRevDate) items.push({paper:k, name:s.name, date:rec.nextRevDate, id:s.id});
+    });
+  });
+  items.sort((a,b)=> a.date.localeCompare(b.date));
+  const today = todayStr();
+  const upcoming = items.filter(i=> i.date <= addDays(today,7));
+  const list = document.getElementById('revisionList');
+  if(upcoming.length===0){
+    list.innerHTML = `<div class="empty">Nothing due in the next 7 days. Mark sub-topics complete to start building your revision schedule.</div>`;
+  } else {
+    list.innerHTML = upcoming.map(i=>{
+      const status = i.date < today ? 'overdue' : (i.date===today ? 'today' : 'upcoming');
+      const label = status==='overdue' ? 'Overdue' : status==='today' ? 'Today' : fmt(i.date);
+      return `<div class="rev-item ${status==='overdue'?'overdue':status==='today'?'today':''}">
+        <div><div>${i.name}</div><div class="meta">${SYLLABUS[i.paper].label}</div></div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="date-tag ${status}">${label}</span>
+          <button class="mini" data-action="revised" data-id="${i.id}">Revised</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function renderAll(){ renderAllUnits(); updatePercents(); renderDashboard(); }
+
+/* ---------------- event delegation ---------------- */
+document.body.addEventListener('click', e=>{
+  const btn = e.target.closest('[data-action]');
+  if(!btn) return;
+  const action = btn.dataset.action;
+
+  if(action==='toggle'){
+    const id = btn.dataset.id;
+    const rec = state.topics[id] || {};
+    rec.done = btn.checked;
+    if(rec.done && !rec.doneDate){ rec.doneDate = todayStr(); rec.revIndex = 0; rec.nextRevDate = addDays(todayStr(), REV_INTERVALS[0]); }
+    if(!rec.done){ rec.nextRevDate = null; }
+    state.topics[id]=rec;
+    persist();
+    renderAll();
+  }
+
+  if(action==='revised'){
+    const id = btn.dataset.id;
+    const rec = state.topics[id];
+    if(rec){
+      rec.revIndex = (rec.revIndex||0)+1;
+      const interval = REV_INTERVALS[Math.min(rec.revIndex, REV_INTERVALS.length-1)];
+      rec.nextRevDate = addDays(todayStr(), interval);
+      persist(); renderAll();
+    }
+  }
+
+  if(action==='addsub'){
+    const topicId = btn.dataset.topic;
+    const input = document.querySelector(`[data-add-sub-input="${topicId}"]`);
+    const val = input.value.trim();
+    if(!val) return;
+    state.customSubs[topicId] = state.customSubs[topicId] || [];
+    state.customSubs[topicId].push({id:`${topicId}-CS${Date.now()}`, name:val});
+    persist();
+    renderAllUnits(); updatePercents(); renderDashboard();
+    const tb = document.querySelector(`[data-topic-body="${topicId}"]`);
+    if(tb) tb.classList.add('open');
+  }
+
+  if(action==='addtopic'){
+    const paper = btn.dataset.paper, unit = btn.dataset.unit;
+    const input = document.querySelector(`[data-add-topic-input="${paper}-${unit}"]`);
+    const val = input.value.trim();
+    if(!val) return;
+    state.customTopics[paper] = state.customTopics[paper] || {};
+    state.customTopics[paper][unit] = state.customTopics[paper][unit] || [];
+    const id = `${paper}-U${unit}-CT${Date.now()}`;
+    state.customTopics[paper][unit].push({id, name:val});
+    persist();
+    renderAllUnits(); updatePercents(); renderDashboard();
+    const body = document.querySelector(`[data-body="${paper}-${unit}"]`);
+    if(body) body.classList.add('open');
+    const tb = document.querySelector(`[data-topic-body="${id}"]`);
+    if(tb) tb.classList.add('open');
+  }
+});
+
+document.body.addEventListener('change', e=>{
+  if(e.target.dataset.action==='setdate'){
+    const id = e.target.dataset.id;
+    const rec = state.topics[id];
+    if(rec){ rec.nextRevDate = e.target.value; persist(); renderDashboard(); }
+  }
+});
+
+/* ---------------- init ---------------- */
+(async function init(){
+  buildTabs();
+  buildPaperPanels();
+  try{
+    const raw = await storage.get('mains-register-state');
+    if(raw) state = JSON.parse(raw);
+  }catch(e){}
+  if(!state.topics) state.topics={};
+  if(!state.customTopics) state.customTopics={};
+  if(!state.customSubs) state.customSubs={};
+  renderAll();
+})();
+</script>
+</body>
+</html>
